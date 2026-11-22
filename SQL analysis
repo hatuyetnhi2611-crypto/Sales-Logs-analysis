@@ -922,3 +922,142 @@ ORDER BY
         WHEN '<= 2.5'  THEN 4
         ELSE 5
     END;
+
+-- Logistics performance analysis
+-- General info of delivery performance
+
+SELECT 
+    "Shipping Mode",
+    COUNT(
+        CASE 
+            WHEN UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'SHIPPING ON TIME') 
+            THEN "Order Item Id" 
+        END
+    ) AS on_time_or_advance_count,
+    COUNT(
+        CASE 
+            WHEN UPPER("Delivery Status") = 'LATE DELIVERY' 
+            THEN "Order Item Id" 
+        END
+    ) AS late_delivery_count
+FROM "DataCo"
+WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+  AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+GROUP BY "Shipping Mode"
+ORDER BY "Shipping Mode";
+
+-- Average delay level of shipping modes.
+
+SELECT 
+    "Shipping Mode",
+    ROUND(AVG("Days for shipping (real)"::numeric), 2) AS avg_days_for_shipping_real,
+    ("Days for shipment (scheduled)"::numeric) AS scheduled_shipping_days,
+    ROUND(
+        (AVG("Days for shipping (real)"::numeric) - ("Days for shipment (scheduled)"::numeric))::numeric, 
+        2
+    ) AS "Delay level (days)"
+FROM "DataCo"
+WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+  AND UPPER("Delivery Status") = 'LATE DELIVERY'
+GROUP BY 
+    "Shipping Mode",
+    "Days for shipment (scheduled)"::numeric
+ORDER BY "Shipping Mode";
+
+-- Shipment lateness factor testing.
+-- Customer state
+
+WITH state_mode_totals AS (
+    SELECT 
+        "Customer State",
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'SAME DAY' THEN "Order Item Id" END) AS same_day_total,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'SECOND CLASS' THEN "Order Item Id" END) AS second_class_total,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'STANDARD CLASS' THEN "Order Item Id" END) AS standard_class_total,
+        COUNT("Order Item Id") AS state_total
+    FROM "DataCo"
+    WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+      AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+    GROUP BY "Customer State"
+),
+state_mode_counts AS (
+    SELECT 
+        "Customer State",
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'SAME DAY' AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'SHIPPING ON TIME') THEN "Order Item Id" END) AS same_day_on_time_or_advance,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'SAME DAY' AND UPPER("Delivery Status") = 'LATE DELIVERY' THEN "Order Item Id" END) AS same_day_late,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'SECOND CLASS' AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'SHIPPING ON TIME') THEN "Order Item Id" END) AS second_class_on_time_or_advance,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'SECOND CLASS' AND UPPER("Delivery Status") = 'LATE DELIVERY' THEN "Order Item Id" END) AS second_class_late,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'STANDARD CLASS' AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'SHIPPING ON TIME') THEN "Order Item Id" END) AS standard_class_on_time_or_advance,
+        COUNT(CASE WHEN UPPER("Shipping Mode") = 'STANDARD CLASS' AND UPPER("Delivery Status") = 'LATE DELIVERY' THEN "Order Item Id" END) AS standard_class_late
+    FROM "DataCo"
+    WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+      AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+    GROUP BY "Customer State"
+)
+SELECT 
+    c."Customer State",
+    ROUND((c.same_day_on_time_or_advance::numeric / NULLIF(t.same_day_total, 0)) * 100, 2) AS same_day_on_time_or_advance_pct,
+    ROUND((c.same_day_late::numeric / NULLIF(t.same_day_total, 0)) * 100, 2) AS same_day_late_pct,
+    ROUND((c.second_class_on_time_or_advance::numeric / NULLIF(t.second_class_total, 0)) * 100, 2) AS second_class_on_time_or_advance_pct,
+    ROUND((c.second_class_late::numeric / NULLIF(t.second_class_total, 0)) * 100, 2) AS second_class_late_pct,
+    ROUND((c.standard_class_on_time_or_advance::numeric / NULLIF(t.standard_class_total, 0)) * 100, 2) AS standard_class_on_time_or_advance_pct,
+    ROUND((c.standard_class_late::numeric / NULLIF(t.standard_class_total, 0)) * 100, 2) AS standard_class_late_pct
+FROM state_mode_counts c
+JOIN state_mode_totals t ON c."Customer State" = t."Customer State"
+ORDER BY t.state_total DESC;
+
+-- Product.
+-- Same day.
+
+SELECT 
+    "Product Name",
+    ROUND((COUNT(CASE WHEN UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'SHIPPING ON TIME') THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS on_time_or_advance_pct,
+    ROUND((COUNT(CASE WHEN UPPER("Delivery Status") = 'LATE DELIVERY' THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS late_delivery_pct
+FROM "DataCo"
+WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+  AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+  AND UPPER("Shipping Mode") = 'SAME DAY'
+GROUP BY "Product Name"
+ORDER BY COUNT("Order Item Id") DESC;
+
+-- Second class
+SELECT 
+    "Product Name",
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 2 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_2_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 3 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_3_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 4 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_4_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 5 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_5_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 6 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_6_pct
+FROM "DataCo"
+WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+  AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+  AND UPPER("Shipping Mode") = 'SECOND CLASS'
+GROUP BY "Product Name"
+ORDER BY COUNT("Order Item Id") DESC;
+
+-- Standard class
+
+SELECT 
+    "Product Name",
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 2 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_2_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 3 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_3_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 4 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_4_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 5 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_5_pct,
+    ROUND((COUNT(CASE WHEN "Days for shipping (real)"::numeric = 6 THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS days_real_6_pct
+FROM "DataCo"
+WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+  AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+  AND UPPER("Shipping Mode") = 'STANDARD CLASS'
+GROUP BY "Product Name"
+ORDER BY COUNT("Order Item Id") DESC;
+
+-- Department.
+
+SELECT 
+    "Department Name",
+    ROUND((COUNT(CASE WHEN UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'SHIPPING ON TIME') THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS on_time_or_advance_pct,
+    ROUND((COUNT(CASE WHEN UPPER("Delivery Status") = 'LATE DELIVERY' THEN "Order Item Id" END)::numeric / NULLIF(COUNT("Order Item Id"), 0)) * 100, 2) AS late_delivery_pct
+FROM "DataCo"
+WHERE EXTRACT(YEAR FROM "order date (DateOrders)"::timestamp) = 2017
+  AND UPPER("Delivery Status") IN ('ADVANCE SHIPPING', 'LATE DELIVERY', 'SHIPPING ON TIME')
+GROUP BY "Department Name"
+ORDER BY COUNT("Order Item Id") DESC;
