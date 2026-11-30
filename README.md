@@ -919,7 +919,7 @@ For Same Day shipping mode, the shipment delay degree remained 01 day throughout
 
 For Second class and Standard class, it took from 2 to 6 days to ship the products out. The number of order lines of biggest products is distributed rather evenly across 5 groups of real shipping days with approximately 20% of total order lines per group. This once again shows that there is little connection between the lateness degree and the products themselves.
 
-Also, it is noticeable that the distribution of order lines across products of both Second class and standard class is the same, so the warehousing activities may not be the cause behind the high delivery rate of Second class but rather the over promised shipping days.
+Also, it is noticeable that the distribution of order lines across different lateness degree groups of listed products of both Second class and standard class is the same, so the warehousing activities may not be the cause behind the high delivery rate of Second class but rather the over promised shipping days.
 
 **Assumption 3:** Each department may necessitate different ways of handling and take different duration to be ready for shipment, which in turn have an impact on how timely the dispatch can be.
 
