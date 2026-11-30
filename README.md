@@ -889,7 +889,7 @@ Aside from First Class shipping mode whose delivery rate was 100% of total line 
 | Field & Stream Sportsman 16 Gun Fire Safe     | 43.24                  | 56.76             |
 | Diamondback Women's Serene Classic Comfort Bi | 44.88                  | 55.12             |
 
-For Same Day shipping mode, the shipment delay degree remained 01 day throughout 2017. The first 07 products in the list were the biggest products with the greatest numbers of order lines and under lighter impact from sampling noise. The late delivery rate of these products ranged from 46.5% to 56.7% and was nearly equal to the overall rate (52.82%), indicating that there were not any products dealing with severe lateness. 
+For Same Day shipping mode, the shipment delay degree remained 01 day throughout 2017. The first 07 products in the list were the biggest products with the greatest numbers of order lines and under lighter impact from sampling noise. The late delivery rate of these products ranged from 46.5% to 56.7% and was nearly equal to the overall rate (52.82%), indicating that none of the products stood out as having a higher late-delivery rate than the others.
 
 **Shipping mode: Second Class**
 
