@@ -832,7 +832,9 @@ All markets except USCA whose number of line items were particularly small had n
 
 **Conclusion for the profit analysis:** These 2 cost to sales ratio groups: <=2.5 and >2.5 may need more attention because they made up over 21% of sales-below-implied costs line items but roughly 56% of pre-discount losses (the losses that would remain even if no discount had been given). Also, the provision of information such as inventory storage day or breakdown of costs will be needed to find out the true cause behind the losses company is faced with.
 
+---
 **8. Logistics performance analysis**
+---
 
 - Overview of delivery performance
 
@@ -938,3 +940,27 @@ Also, it is noticeable that the distribution of order lines across actual shippi
 | Health and Beauty  | 41.67                  | 58.33             |
 
 The late delivery rate of biggest departments also fluctuated slightly around the overall lateness rate (56.96%), which signifies late shipment rate would not vary by departments.
+
+---
+**9. Key findings**
+---
+- Revenue was highly concentrated: a small number of products generated most of the company's revenue, which could expose it to concentration risk.
+ 
+- Losses were almost as large as net profit and their causes needed further investigation with cost-level data.
+
+- Items with a cost to sales ratio above 2 made up about 21% of loss-making items whose implied cost exceedeed sales but about 56% of the excess cost.
+
+- Nearly 57% of order line items were shipped later than scheduled, which signifies an alarming problem with the logistics performance.
+
+- First Class and Second Class deserved the most attention as the former always failed to pick up goods on time and the latter not only had a very high late pick-up rate but also the longest delay.
+
+---
+**10. Data limitation**
+---
+
+- The data description does not define the order statuses. All financial figures therefore rest on the author's interpretation of "complete" and "closed" orders as realised sales, and may differ under other interpretations.
+
+- Assuming that the shipping date represents the dispatch date rather than the customer receipt date is specific to this project and may not hold true in other scenarios.
+
+- Several company-wide patterns, such as near-identical loss and late rates across products and implied costs exceeding sales, cannot be traced to a root cause because the dataset has no cost-level or operational data such as cost components or warehouse activity.
+
