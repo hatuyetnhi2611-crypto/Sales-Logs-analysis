@@ -830,7 +830,7 @@ All markets except USCA whose number of line items were particularly small had n
 | <= 2.5      | 409              | 114476.76       | 12.09              | 26.39                  |
 | > 2.5       | 308              | 132260.36       | 9.10               | 30.48                  |
 
-**Conclusion for the profit analysis:** These 2 cost to sales ratio groups: <=2.5 and >2.5 may need more attention because they made up over 21% of total order line items but roughly 56% of loss. Also, the provision of information such as inventory storage day or breakdown of costs will be needed to find out the true cause behind the losses company is faced with.
+**Conclusion for the profit analysis:** These 2 cost to sales ratio groups: <=2.5 and >2.5 may need more attention because they made up over 21% of sales-below-implied costs line items but roughly 56% of pre-discount losses (the losses that would remain even if no discount had been given). Also, the provision of information such as inventory storage day or breakdown of costs will be needed to find out the true cause behind the losses company is faced with.
 
 **8. Logistics performance analysis**
 
